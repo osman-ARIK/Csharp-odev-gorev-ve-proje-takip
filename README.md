@@ -45,3 +45,4 @@ GorevTakipUygulamasi/
 - `Gorev`: Öncelik seviyesine göre teslim süresi hesaplanan iş kalemi alt sınıfı.
 - `HataKaydi`: Kritik olup olmamasına göre teslim süresi belirlenen hata kaydı alt sınıfı.
 - `Arastirma`: Belirli bir konu üzerine yapılan ve sabit teslim süresi olan araştırma alt sınıfı.
+- `Proje`: Çalışan ve iş kalemi ekleme, arama, atama, tamamlama ve geciken iş raporlama işlemlerini yöneten sınıf.
