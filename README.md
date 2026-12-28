@@ -42,3 +42,6 @@ GorevTakipUygulamasi/
 - `GecersizIslemException`: İş kuralları ihlal edildiğinde fırlatılan özel hata sınıfı.
 - `Calisan`: Çalışan bilgilerini ve kendisine atanan işleri tutan sınıf.
 - `IsKalemi`: Tüm iş kalemi türleri için ortak özellikleri barındıran soyut temel sınıf.
+- `Gorev`: Öncelik seviyesine göre teslim süresi hesaplanan iş kalemi alt sınıfı.
+- `HataKaydi`: Kritik olup olmamasına göre teslim süresi belirlenen hata kaydı alt sınıfı.
+- `Arastirma`: Belirli bir konu üzerine yapılan ve sabit teslim süresi olan araştırma alt sınıfı.
