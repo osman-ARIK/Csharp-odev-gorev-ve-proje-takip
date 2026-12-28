@@ -1,0 +1,31 @@
+namespace GorevTakipUygulamasi.Modeller;
+
+public class HataKaydi : IsKalemi
+{
+    private bool _kritikMi;
+
+    public bool KritikMi
+    {
+        get => _kritikMi;
+        set => _kritikMi = value;
+    }
+
+    public override string TurAdi => "Hata Kaydı";
+
+    public HataKaydi(string baslik, string aciklama, bool kritikMi, DateTime? olusturmaTarihi = null)
+        : base(baslik, aciklama, olusturmaTarihi)
+    {
+        KritikMi = kritikMi;
+    }
+
+    public override int TeslimSuresiGun()
+    {
+        return KritikMi ? 1 : 3;
+    }
+
+    public override string ToString()
+    {
+        string seviye = KritikMi ? "Kritik" : "Normal";
+        return $"{base.ToString()} | Seviye: {seviye}";
+    }
+}
