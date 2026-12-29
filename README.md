@@ -17,10 +17,20 @@ Uygulama, bir yazılım ekibinin tek bir projedeki iş kalemlerini yönetmesini,
 
 ## Çalıştırma Adımları
 
+Konsol uygulaması:
+
 ```bash
 dotnet build
 dotnet run
 ```
+
+WinForms grafik arayüzü:
+
+```bash
+dotnet run --project GorevTakipUI
+```
+
+Uygulama verileri çalışma dizinindeki `veriler.json` dosyasında saklanır ve açılışta otomatik yüklenir.
 
 ## Proje Yapısı
 
@@ -46,6 +56,7 @@ GorevTakipUygulamasi/
 - `HataKaydi`: Kritik olup olmamasına göre teslim süresi belirlenen hata kaydı alt sınıfı.
 - `Arastirma`: Belirli bir konu üzerine yapılan ve sabit teslim süresi olan araştırma alt sınıfı.
 - `Proje`: Çalışan ve iş kalemi ekleme, arama, atama, tamamlama ve geciken iş raporlama işlemlerini yöneten sınıf.
+- `VeriDeposu`: Proje verilerini JSON dosyasına kaydeden ve açılışta yükleyen yardımcı sınıf.
 
 ## Menü İşlemleri
 
