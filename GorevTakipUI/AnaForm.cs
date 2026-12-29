@@ -9,6 +9,7 @@ public class AnaForm : Form
     private const string VeriDosyasi = "veriler.json";
     private readonly Proje _proje;
 
+    private readonly ComboBox _cmbDurumFiltre = new();
     private readonly ListBox _lstIsler = new();
     private readonly ComboBox _cmbTur = new();
     private readonly TextBox _txtBaslik = new();
@@ -106,8 +107,16 @@ public class AnaForm : Form
     {
         var sayfa = new TabPage("İş Kalemleri") { Padding = new Padding(12) };
 
-        _lstIsler.Location = new Point(12, 12);
-        _lstIsler.Size = new Size(915, 220);
+        var lblFiltre = new Label { Text = "Durum Filtresi:", Location = new Point(12, 14), AutoSize = true };
+        _cmbDurumFiltre.Location = new Point(112, 10);
+        _cmbDurumFiltre.Size = new Size(180, 25);
+        _cmbDurumFiltre.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cmbDurumFiltre.Items.AddRange(["Tümü", "Yapılacak", "Devam Ediyor", "Tamamlandı"]);
+        _cmbDurumFiltre.SelectedIndex = 0;
+        _cmbDurumFiltre.SelectedIndexChanged += (_, _) => ListeleriYenile();
+
+        _lstIsler.Location = new Point(12, 42);
+        _lstIsler.Size = new Size(915, 190);
         _lstIsler.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
         var grpIslem = new GroupBox
@@ -183,7 +192,7 @@ public class AnaForm : Form
             _lblOncelik, _cmbOncelik, _chkKritik, _lblKonu, _txtKonu, btnIsEkle
         ]);
 
-        sayfa.Controls.AddRange([_lstIsler, grpIslem, grpEkle]);
+        sayfa.Controls.AddRange([lblFiltre, _cmbDurumFiltre, _lstIsler, grpIslem, grpEkle]);
         return sayfa;
     }
 
@@ -270,9 +279,21 @@ public class AnaForm : Form
     private void ListeleriYenile()
     {
         _lstIsler.Items.Clear();
+        int filtreIndex = _cmbDurumFiltre.SelectedIndex;
         foreach (IsKalemi isKalemi in _proje.IsKalemleri)
         {
-            _lstIsler.Items.Add(isKalemi);
+            bool goster = filtreIndex switch
+            {
+                1 => isKalemi.Durum == IsDurumu.Yapilacak,
+                2 => isKalemi.Durum == IsDurumu.DevamEdiyor,
+                3 => isKalemi.Durum == IsDurumu.Tamamlandi,
+                _ => true
+            };
+
+            if (goster)
+            {
+                _lstIsler.Items.Add(isKalemi);
+            }
         }
 
         _lstCalisanlar.Items.Clear();
