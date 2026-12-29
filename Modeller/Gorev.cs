@@ -8,7 +8,7 @@ public class Gorev : IsKalemi
 
     public int Oncelik
     {
-        get => _oncelik;
+        get { return _oncelik; }
         set
         {
             if (value < 1 || value > 3)
@@ -20,7 +20,10 @@ public class Gorev : IsKalemi
         }
     }
 
-    public override string TurAdi => "Görev";
+    public override string TurAdi
+    {
+        get { return "Görev"; }
+    }
 
     public Gorev(string baslik, string aciklama, int oncelik, DateTime? olusturmaTarihi = null)
         : base(baslik, aciklama, olusturmaTarihi)
@@ -30,22 +33,36 @@ public class Gorev : IsKalemi
 
     public override int TeslimSuresiGun()
     {
-        return Oncelik switch
+        if (Oncelik == 3)
         {
-            3 => 3,
-            2 => 7,
-            _ => 14
-        };
+            return 3;
+        }
+        else if (Oncelik == 2)
+        {
+            return 7;
+        }
+        else
+        {
+            return 14;
+        }
     }
 
     public override string ToString()
     {
-        string oncelikMetni = Oncelik switch
+        string oncelikMetni;
+
+        if (Oncelik == 3)
         {
-            3 => "Yüksek",
-            2 => "Orta",
-            _ => "Düşük"
-        };
+            oncelikMetni = "Yüksek";
+        }
+        else if (Oncelik == 2)
+        {
+            oncelikMetni = "Orta";
+        }
+        else
+        {
+            oncelikMetni = "Düşük";
+        }
 
         return $"{base.ToString()} | Öncelik: {oncelikMetni}";
     }

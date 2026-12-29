@@ -13,11 +13,14 @@ public abstract class IsKalemi : IAranabilir
     private IsDurumu _durum;
     private Calisan? _atananCalisan;
 
-    public int Id => _id;
+    public int Id
+    {
+        get { return _id; }
+    }
 
     public string Baslik
     {
-        get => _baslik;
+        get { return _baslik; }
         set
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -31,35 +34,64 @@ public abstract class IsKalemi : IAranabilir
 
     public string Aciklama
     {
-        get => _aciklama;
-        set => _aciklama = value?.Trim() ?? string.Empty;
+        get { return _aciklama; }
+        set
+        {
+            if (value == null)
+            {
+                _aciklama = string.Empty;
+            }
+            else
+            {
+                _aciklama = value.Trim();
+            }
+        }
     }
 
-    public DateTime OlusturmaTarihi => _olusturmaTarihi;
+    public DateTime OlusturmaTarihi
+    {
+        get { return _olusturmaTarihi; }
+    }
 
     public IsDurumu Durum
     {
-        get => _durum;
-        internal set => _durum = value;
+        get { return _durum; }
+        internal set { _durum = value; }
     }
 
     public Calisan? AtananCalisan
     {
-        get => _atananCalisan;
-        internal set => _atananCalisan = value;
+        get { return _atananCalisan; }
+        internal set { _atananCalisan = value; }
     }
 
-    public virtual string TurAdi => GetType().Name;
+    public virtual string TurAdi
+    {
+        get { return GetType().Name; }
+    }
 
-    public DateTime SonTarih => OlusturmaTarihi.AddDays(TeslimSuresiGun());
+    public DateTime SonTarih
+    {
+        get { return OlusturmaTarihi.AddDays(TeslimSuresiGun()); }
+    }
 
     protected IsKalemi(string baslik, string aciklama, DateTime? olusturmaTarihi = null)
     {
         Baslik = baslik;
         Aciklama = aciklama;
-        _olusturmaTarihi = olusturmaTarihi ?? DateTime.Now;
+
+        if (olusturmaTarihi.HasValue)
+        {
+            _olusturmaTarihi = olusturmaTarihi.Value;
+        }
+        else
+        {
+            _olusturmaTarihi = DateTime.Now;
+        }
+
         _durum = IsDurumu.Yapilacak;
-        _id = _sonrakiId++;
+        _id = _sonrakiId;
+        _sonrakiId++;
     }
 
     internal void IdAyarla(int id)
@@ -75,7 +107,12 @@ public abstract class IsKalemi : IAranabilir
 
     public bool GeciktiMi()
     {
-        return Durum != IsDurumu.Tamamlandi && DateTime.Today > SonTarih.Date;
+        if (Durum != IsDurumu.Tamamlandi && DateTime.Today > SonTarih.Date)
+        {
+            return true;
+        }
+
+        return false;
     }
 
     public bool Eslesir(string metin)
@@ -86,14 +123,34 @@ public abstract class IsKalemi : IAranabilir
         }
 
         string aranan = metin.Trim();
-        return Baslik.Contains(aranan, StringComparison.OrdinalIgnoreCase)
-               || Aciklama.Contains(aranan, StringComparison.OrdinalIgnoreCase);
+
+        if (Baslik.Contains(aranan, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        if (Aciklama.Contains(aranan, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return false;
     }
 
     public override string ToString()
     {
-        string atanan = AtananCalisan != null ? AtananCalisan.AdSoyad : "Atanmadı";
-        string gecikme = GeciktiMi() ? " | GECİKTİ" : "";
+        string atanan = "Atanmadı";
+        if (AtananCalisan != null)
+        {
+            atanan = AtananCalisan.AdSoyad;
+        }
+
+        string gecikme = "";
+        if (GeciktiMi())
+        {
+            gecikme = " | GECİKTİ";
+        }
+
         return $"#{Id} [{TurAdi}] {Baslik} | Durum: {Durum} | Son Tarih: {SonTarih:dd.MM.yyyy} | Atanan: {atanan}{gecikme}";
     }
 }

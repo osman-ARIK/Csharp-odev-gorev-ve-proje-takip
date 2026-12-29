@@ -6,11 +6,14 @@ public class HataKaydi : IsKalemi
 
     public bool KritikMi
     {
-        get => _kritikMi;
-        set => _kritikMi = value;
+        get { return _kritikMi; }
+        set { _kritikMi = value; }
     }
 
-    public override string TurAdi => "Hata Kaydı";
+    public override string TurAdi
+    {
+        get { return "Hata Kaydı"; }
+    }
 
     public HataKaydi(string baslik, string aciklama, bool kritikMi, DateTime? olusturmaTarihi = null)
         : base(baslik, aciklama, olusturmaTarihi)
@@ -20,12 +23,24 @@ public class HataKaydi : IsKalemi
 
     public override int TeslimSuresiGun()
     {
-        return KritikMi ? 1 : 3;
+        if (KritikMi)
+        {
+            return 1;
+        }
+        else
+        {
+            return 3;
+        }
     }
 
     public override string ToString()
     {
-        string seviye = KritikMi ? "Kritik" : "Normal";
+        string seviye = "Normal";
+        if (KritikMi)
+        {
+            seviye = "Kritik";
+        }
+
         return $"{base.ToString()} | Seviye: {seviye}";
     }
 }

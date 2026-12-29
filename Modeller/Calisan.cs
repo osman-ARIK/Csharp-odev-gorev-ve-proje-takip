@@ -9,13 +9,16 @@ public class Calisan : IAranabilir
     private int _id;
     private string _adSoyad = string.Empty;
     private string _unvan = string.Empty;
-    private readonly List<IsKalemi> _atananIsler = new();
+    private readonly List<IsKalemi> _atananIsler = new List<IsKalemi>();
 
-    public int Id => _id;
+    public int Id
+    {
+        get { return _id; }
+    }
 
     public string AdSoyad
     {
-        get => _adSoyad;
+        get { return _adSoyad; }
         set
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -29,7 +32,7 @@ public class Calisan : IAranabilir
 
     public string Unvan
     {
-        get => _unvan;
+        get { return _unvan; }
         set
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -41,13 +44,17 @@ public class Calisan : IAranabilir
         }
     }
 
-    public IReadOnlyList<IsKalemi> AtananIsler => _atananIsler.AsReadOnly();
+    public IReadOnlyList<IsKalemi> AtananIsler
+    {
+        get { return _atananIsler.AsReadOnly(); }
+    }
 
     public Calisan(string adSoyad, string unvan)
     {
         AdSoyad = adSoyad;
         Unvan = unvan;
-        _id = _sonrakiId++;
+        _id = _sonrakiId;
+        _sonrakiId++;
     }
 
     internal void IdAyarla(int id)
@@ -74,7 +81,17 @@ public class Calisan : IAranabilir
 
     public int TamamlanmamisIsSayisi()
     {
-        return _atananIsler.Count(i => i.Durum != IsDurumu.Tamamlandi);
+        int sayac = 0;
+
+        foreach (IsKalemi isKalemi in _atananIsler)
+        {
+            if (isKalemi.Durum != IsDurumu.Tamamlandi)
+            {
+                sayac++;
+            }
+        }
+
+        return sayac;
     }
 
     public bool Eslesir(string metin)
@@ -85,8 +102,18 @@ public class Calisan : IAranabilir
         }
 
         string aranan = metin.Trim();
-        return AdSoyad.Contains(aranan, StringComparison.OrdinalIgnoreCase)
-               || Unvan.Contains(aranan, StringComparison.OrdinalIgnoreCase);
+
+        if (AdSoyad.Contains(aranan, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        if (Unvan.Contains(aranan, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return false;
     }
 
     public override string ToString()

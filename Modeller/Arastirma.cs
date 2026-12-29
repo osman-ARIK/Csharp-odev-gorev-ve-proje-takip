@@ -8,7 +8,7 @@ public class Arastirma : IsKalemi
 
     public string Konu
     {
-        get => _konu;
+        get { return _konu; }
         set
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -20,7 +20,10 @@ public class Arastirma : IsKalemi
         }
     }
 
-    public override string TurAdi => "Araştırma";
+    public override string TurAdi
+    {
+        get { return "Araştırma"; }
+    }
 
     public Arastirma(string baslik, string aciklama, string konu, DateTime? olusturmaTarihi = null)
         : base(baslik, aciklama, olusturmaTarihi)

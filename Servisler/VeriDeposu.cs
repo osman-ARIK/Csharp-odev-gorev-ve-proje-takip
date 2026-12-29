@@ -7,7 +7,7 @@ namespace GorevTakipUygulamasi.Servisler;
 
 public static class VeriDeposu
 {
-    private static readonly JsonSerializerOptions JsonAyarlari = new()
+    private static readonly JsonSerializerOptions JsonAyarlari = new JsonSerializerOptions
     {
         WriteIndented = true,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
@@ -20,17 +20,23 @@ public static class VeriDeposu
             throw new GecersizIslemException("Kaydedilecek proje boş olamaz.");
         }
 
-        var veri = new ProjeVerisiDto
+        ProjeVerisi veri = new ProjeVerisi();
+        veri.Ad = proje.Ad;
+
+        foreach (Calisan calisan in proje.Calisanlar)
         {
-            Ad = proje.Ad,
-            Calisanlar = proje.Calisanlar.Select(c => new CalisanDto
-            {
-                Id = c.Id,
-                AdSoyad = c.AdSoyad,
-                Unvan = c.Unvan
-            }).ToList(),
-            IsKalemleri = proje.IsKalemleri.Select(IsDtoOlustur).ToList()
-        };
+            CalisanVerisi calisanVerisi = new CalisanVerisi();
+            calisanVerisi.Id = calisan.Id;
+            calisanVerisi.AdSoyad = calisan.AdSoyad;
+            calisanVerisi.Unvan = calisan.Unvan;
+            veri.Calisanlar.Add(calisanVerisi);
+        }
+
+        foreach (IsKalemi isKalemi in proje.IsKalemleri)
+        {
+            IsKalemiVerisi isVerisi = IsVerisiOlustur(isKalemi);
+            veri.IsKalemleri.Add(isVerisi);
+        }
 
         string json = JsonSerializer.Serialize(veri, JsonAyarlari);
         File.WriteAllText(dosyaYolu, json);
@@ -46,26 +52,26 @@ public static class VeriDeposu
         try
         {
             string json = File.ReadAllText(dosyaYolu);
-            ProjeVerisiDto? veri = JsonSerializer.Deserialize<ProjeVerisiDto>(json, JsonAyarlari);
+            ProjeVerisi? veri = JsonSerializer.Deserialize<ProjeVerisi>(json, JsonAyarlari);
             if (veri == null)
             {
                 throw new GecersizIslemException("Veri dosyası okunamadı.");
             }
 
-            var proje = new Proje(veri.Ad);
+            Proje proje = new Proje(veri.Ad);
 
-            foreach (CalisanDto calisanDto in veri.Calisanlar)
+            foreach (CalisanVerisi calisanVerisi in veri.Calisanlar)
             {
-                var calisan = new Calisan(calisanDto.AdSoyad, calisanDto.Unvan);
-                calisan.IdAyarla(calisanDto.Id);
+                Calisan calisan = new Calisan(calisanVerisi.AdSoyad, calisanVerisi.Unvan);
+                calisan.IdAyarla(calisanVerisi.Id);
                 proje.CalisanEkle(calisan);
             }
 
-            foreach (IsKalemiDto isDto in veri.IsKalemleri)
+            foreach (IsKalemiVerisi isVerisi in veri.IsKalemleri)
             {
-                IsKalemi isKalemi = IsKalemiOlustur(isDto);
-                isKalemi.IdAyarla(isDto.Id);
-                proje.KayitliIsKalemiYukle(isKalemi, isDto.AtananCalisanId, isDto.Durum);
+                IsKalemi isKalemi = IsKalemiOlustur(isVerisi);
+                isKalemi.IdAyarla(isVerisi.Id);
+                proje.KayitliIsKalemiYukle(isKalemi, isVerisi.AtananCalisanId, isVerisi.Durum);
             }
 
             return proje;
@@ -80,65 +86,96 @@ public static class VeriDeposu
         }
     }
 
-    private static IsKalemiDto IsDtoOlustur(IsKalemi isKalemi)
+    private static IsKalemiVerisi IsVerisiOlustur(IsKalemi isKalemi)
     {
-        var dto = new IsKalemiDto
-        {
-            Id = isKalemi.Id,
-            Baslik = isKalemi.Baslik,
-            Aciklama = isKalemi.Aciklama,
-            OlusturmaTarihi = isKalemi.OlusturmaTarihi,
-            Durum = isKalemi.Durum,
-            AtananCalisanId = isKalemi.AtananCalisan?.Id
-        };
+        IsKalemiVerisi veri = new IsKalemiVerisi();
+        veri.Id = isKalemi.Id;
+        veri.Baslik = isKalemi.Baslik;
+        veri.Aciklama = isKalemi.Aciklama;
+        veri.OlusturmaTarihi = isKalemi.OlusturmaTarihi;
+        veri.Durum = isKalemi.Durum;
 
-        switch (isKalemi)
+        if (isKalemi.AtananCalisan != null)
         {
-            case Gorev gorev:
-                dto.Tur = "Gorev";
-                dto.Oncelik = gorev.Oncelik;
-                break;
-            case HataKaydi hata:
-                dto.Tur = "HataKaydi";
-                dto.KritikMi = hata.KritikMi;
-                break;
-            case Arastirma arastirma:
-                dto.Tur = "Arastirma";
-                dto.Konu = arastirma.Konu;
-                break;
-            default:
-                throw new GecersizIslemException("Desteklenmeyen iş kalemi türü.");
+            veri.AtananCalisanId = isKalemi.AtananCalisan.Id;
         }
 
-        return dto;
-    }
-
-    private static IsKalemi IsKalemiOlustur(IsKalemiDto dto)
-    {
-        return dto.Tur switch
+        if (isKalemi is Gorev gorev)
         {
-            "Gorev" => new Gorev(dto.Baslik, dto.Aciklama, dto.Oncelik ?? 1, dto.OlusturmaTarihi),
-            "HataKaydi" => new HataKaydi(dto.Baslik, dto.Aciklama, dto.KritikMi ?? false, dto.OlusturmaTarihi),
-            "Arastirma" => new Arastirma(dto.Baslik, dto.Aciklama, dto.Konu ?? string.Empty, dto.OlusturmaTarihi),
-            _ => throw new GecersizIslemException($"Bilinmeyen iş kalemi türü: {dto.Tur}")
-        };
+            veri.Tur = "Gorev";
+            veri.Oncelik = gorev.Oncelik;
+        }
+        else if (isKalemi is HataKaydi hata)
+        {
+            veri.Tur = "HataKaydi";
+            veri.KritikMi = hata.KritikMi;
+        }
+        else if (isKalemi is Arastirma arastirma)
+        {
+            veri.Tur = "Arastirma";
+            veri.Konu = arastirma.Konu;
+        }
+        else
+        {
+            throw new GecersizIslemException("Desteklenmeyen iş kalemi türü.");
+        }
+
+        return veri;
     }
 
-    private sealed class ProjeVerisiDto
+    private static IsKalemi IsKalemiOlustur(IsKalemiVerisi veri)
+    {
+        if (veri.Tur == "Gorev")
+        {
+            int oncelik = 1;
+            if (veri.Oncelik.HasValue)
+            {
+                oncelik = veri.Oncelik.Value;
+            }
+
+            return new Gorev(veri.Baslik, veri.Aciklama, oncelik, veri.OlusturmaTarihi);
+        }
+        else if (veri.Tur == "HataKaydi")
+        {
+            bool kritik = false;
+            if (veri.KritikMi.HasValue)
+            {
+                kritik = veri.KritikMi.Value;
+            }
+
+            return new HataKaydi(veri.Baslik, veri.Aciklama, kritik, veri.OlusturmaTarihi);
+        }
+        else if (veri.Tur == "Arastirma")
+        {
+            string konu = string.Empty;
+            if (veri.Konu != null)
+            {
+                konu = veri.Konu;
+            }
+
+            return new Arastirma(veri.Baslik, veri.Aciklama, konu, veri.OlusturmaTarihi);
+        }
+        else
+        {
+            throw new GecersizIslemException($"Bilinmeyen iş kalemi türü: {veri.Tur}");
+        }
+    }
+
+    private class ProjeVerisi
     {
         public string Ad { get; set; } = string.Empty;
-        public List<CalisanDto> Calisanlar { get; set; } = new();
-        public List<IsKalemiDto> IsKalemleri { get; set; } = new();
+        public List<CalisanVerisi> Calisanlar { get; set; } = new List<CalisanVerisi>();
+        public List<IsKalemiVerisi> IsKalemleri { get; set; } = new List<IsKalemiVerisi>();
     }
 
-    private sealed class CalisanDto
+    private class CalisanVerisi
     {
         public int Id { get; set; }
         public string AdSoyad { get; set; } = string.Empty;
         public string Unvan { get; set; } = string.Empty;
     }
 
-    private sealed class IsKalemiDto
+    private class IsKalemiVerisi
     {
         public int Id { get; set; }
         public string Tur { get; set; } = string.Empty;

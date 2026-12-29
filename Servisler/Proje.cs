@@ -8,12 +8,12 @@ public class Proje
 {
     private const int MaksimumAktifIsSayisi = 5;
     private string _ad = string.Empty;
-    private readonly List<Calisan> _calisanlar = new();
-    private readonly List<IsKalemi> _isKalemleri = new();
+    private readonly List<Calisan> _calisanlar = new List<Calisan>();
+    private readonly List<IsKalemi> _isKalemleri = new List<IsKalemi>();
 
     public string Ad
     {
-        get => _ad;
+        get { return _ad; }
         set
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -25,9 +25,15 @@ public class Proje
         }
     }
 
-    public IReadOnlyList<Calisan> Calisanlar => _calisanlar.AsReadOnly();
+    public IReadOnlyList<Calisan> Calisanlar
+    {
+        get { return _calisanlar.AsReadOnly(); }
+    }
 
-    public IReadOnlyList<IsKalemi> IsKalemleri => _isKalemleri.AsReadOnly();
+    public IReadOnlyList<IsKalemi> IsKalemleri
+    {
+        get { return _isKalemleri.AsReadOnly(); }
+    }
 
     public Proje(string ad)
     {
@@ -61,9 +67,9 @@ public class Proje
             throw new GecersizIslemException("Arama metni boş olamaz.");
         }
 
-        var sonuclar = new List<IAranabilir>();
+        List<IAranabilir> sonuclar = new List<IAranabilir>();
 
-        foreach (var calisan in _calisanlar)
+        foreach (Calisan calisan in _calisanlar)
         {
             if (calisan.Eslesir(metin))
             {
@@ -71,7 +77,7 @@ public class Proje
             }
         }
 
-        foreach (var isKalemi in _isKalemleri)
+        foreach (IsKalemi isKalemi in _isKalemleri)
         {
             if (isKalemi.Eslesir(metin))
             {
@@ -84,13 +90,13 @@ public class Proje
 
     public void Ata(int isId, int calisanId)
     {
-        IsKalemi? isKalemi = _isKalemleri.FirstOrDefault(i => i.Id == isId);
+        IsKalemi? isKalemi = IsKalemiBul(isId);
         if (isKalemi == null)
         {
             throw new GecersizIslemException($"#{isId} numaralı iş kalemi bulunamadı.");
         }
 
-        Calisan? calisan = _calisanlar.FirstOrDefault(c => c.Id == calisanId);
+        Calisan? calisan = CalisanBul(calisanId);
         if (calisan == null)
         {
             throw new GecersizIslemException($"#{calisanId} numaralı çalışan bulunamadı.");
@@ -123,7 +129,7 @@ public class Proje
 
     public void Tamamla(int isId)
     {
-        IsKalemi? isKalemi = _isKalemleri.FirstOrDefault(i => i.Id == isId);
+        IsKalemi? isKalemi = IsKalemiBul(isId);
         if (isKalemi == null)
         {
             throw new GecersizIslemException($"#{isId} numaralı iş kalemi bulunamadı.");
@@ -144,7 +150,17 @@ public class Proje
 
     public List<IsKalemi> GecikenleriGetir()
     {
-        return _isKalemleri.Where(i => i.GeciktiMi()).ToList();
+        List<IsKalemi> gecikenler = new List<IsKalemi>();
+
+        foreach (IsKalemi isKalemi in _isKalemleri)
+        {
+            if (isKalemi.GeciktiMi())
+            {
+                gecikenler.Add(isKalemi);
+            }
+        }
+
+        return gecikenler;
     }
 
     internal void KayitliIsKalemiYukle(IsKalemi isKalemi, int? atananCalisanId, IsDurumu durum)
@@ -153,7 +169,7 @@ public class Proje
 
         if (atananCalisanId.HasValue)
         {
-            Calisan? calisan = _calisanlar.FirstOrDefault(c => c.Id == atananCalisanId.Value);
+            Calisan? calisan = CalisanBul(atananCalisanId.Value);
             if (calisan != null)
             {
                 isKalemi.AtananCalisan = calisan;
@@ -162,5 +178,31 @@ public class Proje
         }
 
         isKalemi.Durum = durum;
+    }
+
+    private IsKalemi? IsKalemiBul(int isId)
+    {
+        foreach (IsKalemi isKalemi in _isKalemleri)
+        {
+            if (isKalemi.Id == isId)
+            {
+                return isKalemi;
+            }
+        }
+
+        return null;
+    }
+
+    private Calisan? CalisanBul(int calisanId)
+    {
+        foreach (Calisan calisan in _calisanlar)
+        {
+            if (calisan.Id == calisanId)
+            {
+                return calisan;
+            }
+        }
+
+        return null;
     }
 }
