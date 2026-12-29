@@ -35,7 +35,7 @@ GorevTakipUygulamasi/
 └── .gitignore
 ```
 
-## Mevcut Sınıflar
+## Sınıflar
 
 - `IAranabilir`: Metin bazlı arama için kullanılan arayüz.
 - `IsDurumu`: İş kalemlerinin durumlarını tutan enum yapısı.
@@ -46,3 +46,12 @@ GorevTakipUygulamasi/
 - `HataKaydi`: Kritik olup olmamasına göre teslim süresi belirlenen hata kaydı alt sınıfı.
 - `Arastirma`: Belirli bir konu üzerine yapılan ve sabit teslim süresi olan araştırma alt sınıfı.
 - `Proje`: Çalışan ve iş kalemi ekleme, arama, atama, tamamlama ve geciken iş raporlama işlemlerini yöneten sınıf.
+
+## Menü İşlemleri
+
+- Çalışan ekleme
+- İş kalemi ekleme
+- Çalışanları ve iş kalemlerini listeleme
+- Ad, unvan, başlık ve açıklamaya göre arama
+- İş atama ve tamamlama
+- Geciken işler raporu
