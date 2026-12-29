@@ -6,7 +6,7 @@ namespace GorevTakipUygulamasi.Modeller;
 public abstract class IsKalemi : IAranabilir
 {
     private static int _sonrakiId = 1;
-    private readonly int _id;
+    private int _id;
     private string _baslik = string.Empty;
     private string _aciklama = string.Empty;
     private readonly DateTime _olusturmaTarihi;
@@ -60,6 +60,15 @@ public abstract class IsKalemi : IAranabilir
         _olusturmaTarihi = olusturmaTarihi ?? DateTime.Now;
         _durum = IsDurumu.Yapilacak;
         _id = _sonrakiId++;
+    }
+
+    internal void IdAyarla(int id)
+    {
+        _id = id;
+        if (_sonrakiId <= id)
+        {
+            _sonrakiId = id + 1;
+        }
     }
 
     public abstract int TeslimSuresiGun();

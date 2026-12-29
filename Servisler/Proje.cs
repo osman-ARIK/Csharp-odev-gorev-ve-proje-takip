@@ -146,4 +146,21 @@ public class Proje
     {
         return _isKalemleri.Where(i => i.GeciktiMi()).ToList();
     }
+
+    internal void KayitliIsKalemiYukle(IsKalemi isKalemi, int? atananCalisanId, IsDurumu durum)
+    {
+        _isKalemleri.Add(isKalemi);
+
+        if (atananCalisanId.HasValue)
+        {
+            Calisan? calisan = _calisanlar.FirstOrDefault(c => c.Id == atananCalisanId.Value);
+            if (calisan != null)
+            {
+                isKalemi.AtananCalisan = calisan;
+                calisan.IsEkle(isKalemi);
+            }
+        }
+
+        isKalemi.Durum = durum;
+    }
 }

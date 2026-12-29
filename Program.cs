@@ -2,8 +2,31 @@ using GorevTakipUygulamasi.Hatalar;
 using GorevTakipUygulamasi.Modeller;
 using GorevTakipUygulamasi.Servisler;
 
-Proje proje = new Proje("Görev ve Proje Takip");
-OrnekVerileriYukle(proje);
+string veriDosyasi = "veriler.json";
+Proje proje;
+
+try
+{
+    Proje? yuklenen = VeriDeposu.Yukle(veriDosyasi);
+    if (yuklenen != null)
+    {
+        proje = yuklenen;
+        Console.WriteLine("Kayıtlı veriler yüklendi.");
+        Console.WriteLine();
+    }
+    else
+    {
+        proje = new Proje("Görev ve Proje Takip");
+        OrnekVerileriYukle(proje);
+        VeriDeposu.Kaydet(proje, veriDosyasi);
+    }
+}
+catch (GecersizIslemException ex)
+{
+    Console.WriteLine($"Uyarı: {ex.Message}");
+    proje = new Proje("Görev ve Proje Takip");
+    OrnekVerileriYukle(proje);
+}
 
 bool devamEt = true;
 while (devamEt)
@@ -17,10 +40,10 @@ while (devamEt)
         switch (secim)
         {
             case "1":
-                CalisanEkle(proje);
+                CalisanEkle(proje, veriDosyasi);
                 break;
             case "2":
-                IsKalemiEkle(proje);
+                IsKalemiEkle(proje, veriDosyasi);
                 break;
             case "3":
                 TumunuListele(proje);
@@ -29,15 +52,16 @@ while (devamEt)
                 Ara(proje);
                 break;
             case "5":
-                IsAta(proje);
+                IsAta(proje, veriDosyasi);
                 break;
             case "6":
-                IsTamamla(proje);
+                IsTamamla(proje, veriDosyasi);
                 break;
             case "7":
                 GecikenRaporuGoster(proje);
                 break;
             case "0":
+                VeriDeposu.Kaydet(proje, veriDosyasi);
                 devamEt = false;
                 Console.WriteLine("Programdan çıkılıyor.");
                 break;
@@ -75,7 +99,7 @@ static void MenuyuGoster(string projeAdi)
     Console.Write("Seçiminiz: ");
 }
 
-static void CalisanEkle(Proje proje)
+static void CalisanEkle(Proje proje, string veriDosyasi)
 {
     Console.Write("Ad Soyad: ");
     string adSoyad = Console.ReadLine() ?? string.Empty;
@@ -85,10 +109,11 @@ static void CalisanEkle(Proje proje)
 
     Calisan calisan = new Calisan(adSoyad, unvan);
     proje.CalisanEkle(calisan);
+    VeriDeposu.Kaydet(proje, veriDosyasi);
     Console.WriteLine($"Çalışan eklendi: {calisan}");
 }
 
-static void IsKalemiEkle(Proje proje)
+static void IsKalemiEkle(Proje proje, string veriDosyasi)
 {
     Console.WriteLine("İş türü seçin:");
     Console.WriteLine("1. Görev");
@@ -135,6 +160,7 @@ static void IsKalemiEkle(Proje proje)
     }
 
     proje.IsKalemiEkle(yeniIs);
+    VeriDeposu.Kaydet(proje, veriDosyasi);
     Console.WriteLine($"İş kalemi eklendi: {yeniIs}");
 }
 
@@ -187,7 +213,7 @@ static void Ara(Proje proje)
     }
 }
 
-static void IsAta(Proje proje)
+static void IsAta(Proje proje, string veriDosyasi)
 {
     TumunuListele(proje);
     Console.WriteLine();
@@ -196,10 +222,11 @@ static void IsAta(Proje proje)
     int calisanId = SayiOku("Çalışan ID: ");
 
     proje.Ata(isId, calisanId);
+    VeriDeposu.Kaydet(proje, veriDosyasi);
     Console.WriteLine($"#{isId} numaralı iş #{calisanId} numaralı çalışana atandı.");
 }
 
-static void IsTamamla(Proje proje)
+static void IsTamamla(Proje proje, string veriDosyasi)
 {
     List<IsKalemi> isler = new List<IsKalemi>(proje.IsKalemleri);
     Console.WriteLine("--- İş Kalemleri ---");
@@ -211,6 +238,7 @@ static void IsTamamla(Proje proje)
     Console.WriteLine();
     int isId = SayiOku("Tamamlanacak iş ID: ");
     proje.Tamamla(isId);
+    VeriDeposu.Kaydet(proje, veriDosyasi);
     Console.WriteLine($"#{isId} numaralı iş tamamlandı.");
 }
 

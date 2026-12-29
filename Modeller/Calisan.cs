@@ -6,7 +6,7 @@ namespace GorevTakipUygulamasi.Modeller;
 public class Calisan : IAranabilir
 {
     private static int _sonrakiId = 1;
-    private readonly int _id;
+    private int _id;
     private string _adSoyad = string.Empty;
     private string _unvan = string.Empty;
     private readonly List<IsKalemi> _atananIsler = new();
@@ -48,6 +48,15 @@ public class Calisan : IAranabilir
         AdSoyad = adSoyad;
         Unvan = unvan;
         _id = _sonrakiId++;
+    }
+
+    internal void IdAyarla(int id)
+    {
+        _id = id;
+        if (_sonrakiId <= id)
+        {
+            _sonrakiId = id + 1;
+        }
     }
 
     internal void IsEkle(IsKalemi isKalemi)
